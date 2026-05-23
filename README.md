@@ -405,10 +405,37 @@ L'application s'ouvre automatiquement sur `http://localhost:3000`
 
 ### Accès à l'application
 
-- **URL** : http://localhost:3000
-- **Compte administrateur** :
-  - Email : `admin@prestige-gentlemen.com`
-  - Mot de passe : `admin123`
+- **URL Front-end** : http://localhost:3000
+- **URL Back-end (API)** : http://localhost:8000/api
+
+### Comptes de test pour la correction
+
+> **Note pour le mentor / correcteur** : ces comptes de test sont fournis pour permettre l'évaluation du projet. Le dépôt GitHub sera repassé en privé après la correction.
+
+**Compte Administrateur** (accès back-office et toutes les fonctionnalités) :
+
+- Email : `admin@prestige-gentlemen.com`
+- Mot de passe : `admin123`
+- Rôle : `admin`
+
+**Compte Client** (parcours utilisateur standard : panier, commande, avis) :
+
+- Email : `pierre.dupont@email.fr`
+- Mot de passe : `<À REMPLIR PAR FABRICE AVANT LE PUSH>`
+- Rôle : `client`
+
+**Autres comptes clients disponibles** (même mot de passe) :
+
+- `jean.martin@email.fr`
+- `marc.bernard@email.fr`
+
+### Tester le parcours complet
+
+1. Se connecter avec le compte client `pierre.dupont@email.fr`
+2. Naviguer dans le catalogue, ajouter 2-3 articles au panier
+3. Valider la commande avec une adresse de livraison
+4. Consulter l'espace « Mes Commandes » pour voir la commande créée
+5. Se déconnecter, puis se reconnecter en admin pour explorer le back-office
 
 ### Parcours utilisateur type
 
@@ -649,6 +676,19 @@ Chaque costume propose 3 tailles (48, 50, 52) avec gestion du stock en temps ré
 ---
 
 ## DESIGN
+
+### Maquettes Figma & Prototype interactif
+
+L'ensemble du parcours utilisateur a été conçu en amont du développement sous **Figma**, avec **13 maquettes** (7 Desktop + 6 Mobile) et un **prototype interactif** reliant toutes les frames entre elles.
+
+- **Fichier Figma Desktop** : https://www.figma.com/design/uJGLmdW8LmDR1jCmllK5VK/Untitled?node-id=0-1
+- **Fichier Figma Mobile** : https://www.figma.com/design/uJGLmdW8LmDR1jCmllK5VK/Untitled?node-id=37-295
+- **Documentation complète** : voir [`documentation/figma/maquettes.md`](documentation/figma/maquettes.md)
+
+Les maquettes et captures du prototype sont également stockées localement dans :
+
+- `documentation/figma/maquettes/` — 13 maquettes statiques (PNG)
+- `documentation/figma/prototype/` — Captures du prototype interactif (Design view + mode Présenter) Desktop & Mobile
 
 ### Charte graphique
 
