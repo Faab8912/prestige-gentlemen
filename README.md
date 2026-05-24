@@ -31,11 +31,6 @@ Prestige Gentlemen est une application web full-stack de vente en ligne spécial
 
 L'application permet aux utilisateurs de consulter un catalogue de produits, de sélectionner des articles avec leurs variantes (taille, couleur), de gérer un panier d'achat et de passer des commandes en ligne après authentification.
 
-**Contexte:** Projet de certification professionnelle  
-**Période de développement:** Janvier - Avril 2026  
-**Durée:** 3 mois  
-**Type:** Projet individuel
-
 ---
 
 ## FONCTIONNALITÉS
