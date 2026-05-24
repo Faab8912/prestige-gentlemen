@@ -194,7 +194,7 @@ INSERT INTO variants (product_id, size, color, stock_quantity, sku) VALUES
 -- Insertion d'un utilisateur administrateur (credentials fournis sur demande au mentor ou au jury)
 -- Politique de mot de passe admin : 12+ caracteres avec majuscules, minuscules, chiffres et caracteres speciaux (conforme CNIL/ANSSI)
 INSERT INTO users (first_name, last_name, email, password, phone, role) VALUES
-('Admin', 'Prestige', 'admin@prestige-gentlemen.com', '$2b$10$JukC2KLkeIaNr46aFDFaQ.yRkzAR.tYKfm.Guu9qZ7CTkqA0Wa3wW', '0600000000', 'admin');
+('Admin', 'Prestige', 'admin@prestige-gentlemen.com', '$2b$10$a7H8JrC6/2CG5NSU7lQe9.XxJNgAzxffNmOJhCciWHG4mzCvcDKBu', '0600000000', 'admin');
 
 -- Insertion d'utilisateurs clients pour la demonstration (associes aux avis MongoDB de la collection reviews)
 -- Ces comptes ne sont pas destines a la connexion : ils peuplent la base avec des avis clients fictifs pour les pages Detail Produit.

@@ -415,8 +415,10 @@ L'application s'ouvre automatiquement sur `http://localhost:3000`
 **Compte Administrateur** (accès back-office et toutes les fonctionnalités) :
 
 - Email : `admin@prestige-gentlemen.com`
-- Mot de passe : `admin123`
+- Mot de passe : `PrestigeAdmin2026!`
 - Rôle : `admin`
+
+> Mot de passe conforme à la politique CNIL/ANSSI : 18 caractères avec majuscules, minuscules, chiffres et caractère spécial.
 
 **Pour tester le parcours utilisateur client**, il est recommandé de **créer un nouveau compte** via le formulaire d'inscription du site (`http://localhost:3000/register`). Cela permet en parallèle de valider la fonctionnalité d'inscription (validation côté client + côté serveur, hashage bcrypt du mot de passe, génération du token JWT à la connexion automatique).
 
