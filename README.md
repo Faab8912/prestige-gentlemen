@@ -1,33 +1,35 @@
 # PRESTIGE GENTLEMEN
 
-Site e-commerce de costumes de mariage et accessoires pour hommes
+Site e-commerce de costumes de mariage et accessoires pour hommes.
+
+Projet réalisé dans le cadre de la formation **Titre Professionnel Développeur Web et Web Mobile** (RNCP 37674) dispensée par le Centre Européen de Formation.
 
 ---
 
 ## TABLE DES MATIÈRES
 
 - [Description](#description)
-- [Fonctionnalités](#fonctionnalités)
-- [Technologies utilisées](#technologies-utilisées)
+- [Fonctionnalités](#fonctionnalites)
+- [Technologies utilisées](#technologies-utilisees)
 - [Architecture](#architecture)
 - [Structure du projet](#structure-du-projet)
-- [Prérequis](#prérequis)
+- [Prérequis](#prerequis)
 - [Installation](#installation)
 - [Configuration](#configuration)
-- [Démarrage](#démarrage)
+- [Démarrage](#demarrage)
 - [Utilisation](#utilisation)
 - [API REST](#api-rest)
-- [Base de données](#base-de-données)
-- [Sécurité](#sécurité)
+- [Base de données](#base-de-donnees)
+- [Sécurité](#securite)
 - [Design](#design)
-- [Compétences développées](#compétences-développées)
+- [Compétences DWWM](#competences-dwwm)
 - [Auteur](#auteur)
 
 ---
 
 ## DESCRIPTION
 
-Prestige Gentlemen est une application web full-stack de vente en ligne spécialisée dans les costumes de mariage haut de gamme et accessoires pour hommes. Ce projet a été développé dans le cadre de la formation **Titre Professionnel Développeur Web et Web Mobile** dispensée par le Centre Européen de Formation.
+Prestige Gentlemen est une application web full-stack de vente en ligne spécialisée dans les costumes de mariage haut de gamme et accessoires pour hommes.
 
 L'application permet aux utilisateurs de consulter un catalogue de produits, de sélectionner des articles avec leurs variantes (taille, couleur), de gérer un panier d'achat et de passer des commandes en ligne après authentification.
 
@@ -35,43 +37,46 @@ L'application permet aux utilisateurs de consulter un catalogue de produits, de 
 
 ## FONCTIONNALITÉS
 
-### Espace Client
+### Espace client
 
-- Consultation du catalogue de produits (12 produits)
-- Filtrage par catégorie (Costumes 3 pièces, Smokings, Chemises, Accessoires, Chaussures)
+- Consultation du catalogue de produits (10 produits en base initiale, extensible)
+- Filtrage par catégorie (Costumes 3 pièces, Smokings, Costumes casual chic, Chemises, Accessoires, Chaussures)
 - Fiche produit détaillée avec :
-  - Images haute qualité
+  - Image du produit
   - Description complète
   - Sélection de variantes (taille, couleur)
   - Indication du stock disponible
   - Prix
-- Gestion du panier d'achat :
-  - Ajout/modification/suppression d'articles
+  - Avis clients (stockés en MongoDB)
+- Gestion du panier :
+  - Ajout / modification / suppression d'articles
   - Calcul automatique du total
-  - Persistance des données
-- Authentification utilisateur :
-  - Inscription avec validation des données
-  - Connexion sécurisée
-  - Gestion de session
-- Passation de commande avec enregistrement en base de données
-- Interface responsive adaptée à tous les écrans
+  - Persistance dans `localStorage`
+- Authentification :
+  - Inscription (prénom, nom, email, mot de passe, téléphone)
+  - Connexion
+  - Gestion de session par token JWT (24h)
+- Passation de commande avec adresse de livraison, création en base via transaction SQL atomique
+- Consultation de l'historique personnel des commandes (`/orders`)
+- Édition du profil personnel (`/profile`)
+- Interface responsive (mobile, tablette, desktop)
 
-### Espace Administration
+### Rôle administrateur (V1)
 
-- Accès sécurisé réservé aux administrateurs
-- Gestion du catalogue produits
+Le rôle `admin` est présent dans la base MySQL (colonne `role` de la table `users`, ENUM `'client' | 'admin'`) et un middleware `adminMiddleware.js` est prêt côté back-end. Un utilitaire de ligne de commande `backend/utils/setFeaturedProduct.js` permet la mise en avant de produits.
 
-### Fonctionnalités Techniques
+**L'interface graphique d'administration (back-office) est planifiée comme évolution V2.** En V1, les interventions administrateur (changement de statut d'une commande, modération d'avis) se font via requêtes SQL directes ou via le script utilitaire.
 
-- API REST complète et documentée
-- Authentification par token JWT
+### Fonctionnalités techniques
+
+- API REST complète (Express)
+- Authentification stateless par token JWT signé
 - Architecture MVC côté serveur
-- Gestion d'état globale avec Context API
+- Gestion d'état globale côté React (Context API)
 - Routage côté client avec React Router
-- Requêtes asynchrones avec Axios
-- Hashage des mots de passe avec bcrypt
-- Gestion des erreurs centralisée
-- Base de données hybride (SQL + NoSQL)
+- Requêtes HTTP asynchrones avec Axios + intercepteur d'injection du token
+- Hachage des mots de passe avec bcrypt (salt rounds 10)
+- Base de données hybride (MySQL relationnel + MongoDB documents)
 
 ---
 
@@ -79,183 +84,183 @@ L'application permet aux utilisateurs de consulter un catalogue de produits, de 
 
 ### Frontend
 
-| Technologie      | Version | Utilisation                                          |
-| ---------------- | ------- | ---------------------------------------------------- |
-| React            | 18.x    | Bibliothèque JavaScript pour l'interface utilisateur |
-| React Router DOM | 6.x     | Gestion du routage côté client                       |
-| React Bootstrap  | 2.x     | Framework CSS et composants UI                       |
-| Bootstrap        | 5.x     | Framework CSS responsive                             |
-| Axios            | 1.x     | Client HTTP pour les appels API                      |
-| Context API      | -       | Gestion d'état globale (panier)                      |
+| Technologie      | Version installée | Usage                                      |
+| ---------------- | ----------------- | ------------------------------------------ |
+| React            | 19.2              | Bibliothèque UI                            |
+| React DOM        | 19.2              | Rendu React dans le navigateur             |
+| React Router DOM | 7.13              | Routage côté client (SPA)                  |
+| React Bootstrap  | 2.10              | Composants UI React fondés sur Bootstrap 5 |
+| Bootstrap        | 5.3               | Framework CSS responsive                   |
+| Axios            | 1.13              | Client HTTP                                |
+| Context API      | natif React       | Gestion d'état global (panier)             |
+
+Versions constatées dans `frontend/package.json`. Le versionnage sémantique (`^`) autorise les mises à jour mineures.
 
 ### Backend
 
-| Technologie  | Version | Utilisation                            |
-| ------------ | ------- | -------------------------------------- |
-| Node.js      | 14+     | Environnement d'exécution JavaScript   |
-| Express.js   | 4.x     | Framework web pour Node.js             |
-| MySQL        | 8.x     | Base de données relationnelle          |
-| MongoDB      | 4+      | Base de données NoSQL                  |
-| jsonwebtoken | 9.x     | Génération et validation de tokens JWT |
-| bcrypt       | 5.x     | Hashage des mots de passe              |
-| cors         | 2.x     | Gestion des requêtes cross-origin      |
-| dotenv       | 16.x    | Gestion des variables d'environnement  |
+| Technologie    | Rôle                                            |
+| -------------- | ----------------------------------------------- |
+| Node.js        | Environnement d'exécution JavaScript serveur    |
+| Express.js     | Framework web                                   |
+| mysql2/promise | Driver MySQL (avec API Promise)                 |
+| mongoose       | ODM pour MongoDB (schémas `Review`, `Log`, ...) |
+| jsonwebtoken   | Génération et validation de tokens JWT          |
+| bcrypt         | Hachage des mots de passe                       |
+| cors           | Gestion des requêtes cross-origin               |
+| dotenv         | Chargement des variables d'environnement        |
 
 ### Outils de développement
 
 - Visual Studio Code
 - Git / GitHub
-- phpMyAdmin
+- MySQL (phpMyAdmin ou DBeaver)
 - MongoDB Compass
-- Postman (tests API)
+- Postman (tests d'API)
+- Figma (maquettes UI)
 - npm
 
 ---
 
 ## ARCHITECTURE
 
-L'application suit une architecture client-serveur avec séparation claire des responsabilités :
+Architecture client-serveur avec API REST et séparation stricte des responsabilités.
 
-**Frontend (Port 3000)**
+**Frontend (port 3000 en développement)**
 
-- Interface utilisateur développée en React
+- Single Page Application React
 - Communication avec le backend via API REST
 - Gestion d'état avec Context API pour le panier
-- Routage client-side avec React Router
+- Routage côté client avec React Router
 
-**Backend (Port 8000)**
+**Backend (port 8000 en développement)**
 
-- Serveur Express.js suivant le pattern MVC
+- Serveur Express suivant le pattern MVC
 - API REST pour toutes les opérations CRUD
-- Authentification stateless avec JWT
-- Connexion à deux bases de données (MySQL et MongoDB)
+- Authentification stateless par JWT
+- Connexion aux deux bases de données
 
-**Base de données**
+**Persistance**
 
-- MySQL : données relationnelles (produits, commandes, utilisateurs, variantes)
-- MongoDB : données non-relationnelles (avis clients)
+- MySQL 8 : données relationnelles (utilisateurs, catégories, produits, variantes, commandes, lignes de commande)
+- MongoDB : documents flexibles (avis clients, sessions panier, journaux)
 
 ---
 
 ## STRUCTURE DU PROJET
 
+```
 prestige-gentlemen/
-├── frontend/ # APPLICATION REACT
-│ ├── public/
-│ │ ├── images/ # Images des produits
-│ │ │ ├── costume-marine.jpg
-│ │ │ ├── costume-blanc.jpg
-│ │ │ ├── costume-noir.jpg
-│ │ │ ├── costume-gris.jpg
-│ │ │ ├── costume-vert.jpg
-│ │ │ ├── costume-bleu-fonce.jpg
-│ │ │ ├── smoking.jpg
-│ │ │ ├── costume-bleu-roi.jpg
-│ │ │ ├── chemise-blanche.jpg
-│ │ │ ├── cravate.jpg
-│ │ │ ├── noeud-papillon.jpg
-│ │ │ └── chaussures.jpg
-│ │ ├── favicon.ico
-│ │ └── index.html # Point d'entrée HTML
-│ │
-│ ├── src/
-│ │ ├── components/ # Composants réutilisables
-│ │ │ ├── Header.js # En-tête avec navigation
-│ │ │ └── Footer.js # Pied de page
-│ │ │
-│ │ ├── pages/ # Pages de l'application
-│ │ │ ├── HomePage.js # Page d'accueil avec produits mis en avant
-│ │ │ ├── ProductsPage.js # Catalogue complet avec filtres
-│ │ │ ├── ProductDetailPage.js # Détails produit avec variantes
-│ │ │ ├── CartPage.js # Panier d'achat
-│ │ │ ├── LoginPage.js # Authentification
-│ │ │ ├── RegisterPage.js # Inscription
-│ │ │ └── AdminPage.js # Interface administration
-│ │ │
-│ │ ├── context/ # Gestion d'état global
-│ │ │ └── CartContext.js # Context API pour le panier
-│ │ │
-│ │ ├── services/ # Services API
-│ │ │ └── api.js # Configuration Axios et endpoints
-│ │ │ # - productAPI (CRUD produits)
-│ │ │ # - orderAPI (création commandes)
-│ │ │ # - authAPI (authentification)
-│ │ │ # - reviewAPI (avis clients)
-│ │ │
-│ │ ├── App.js # Composant racine et routage
-│ │ ├── index.js # Point d'entrée React
-│ │ └── index.css # Styles globaux
-│ │
-│ ├── package.json # Dépendances et scripts npm
-│ ├── package-lock.json
-│ └── .env # Variables d'environnement
+├── frontend/                              APPLICATION REACT
+│   ├── public/
+│   │   ├── images/                        Images des produits + hero + logo
+│   │   ├── favicon.ico
+│   │   └── index.html
+│   │
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Header.js                  Navbar responsive avec état connecté
+│   │   │   └── Footer.js
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── HomePage.js                Bandeau hero + produits mis en avant
+│   │   │   ├── ProductsPage.js            Catalogue avec filtre par catégorie
+│   │   │   ├── ProductDetailPage.js       Fiche produit + variantes + avis
+│   │   │   ├── CartPage.js                Panier
+│   │   │   ├── LoginPage.js
+│   │   │   ├── RegisterPage.js
+│   │   │   ├── OrdersPage.js              Historique client "Mes commandes"
+│   │   │   └── ProfilePage.js             Édition du profil client
+│   │   │
+│   │   ├── context/
+│   │   │   └── CartContext.js             Context API + persistance localStorage
+│   │   │
+│   │   ├── services/
+│   │   │   └── api.js                     Configuration Axios + intercepteur JWT
+│   │   │                                  productAPI, authAPI, orderAPI, reviewAPI
+│   │   │
+│   │   ├── App.js                         Racine + routage
+│   │   ├── index.js
+│   │   └── index.css
+│   │
+│   ├── package.json
+│   └── .env                               (non versionné)
 │
-├── backend/ # SERVEUR EXPRESS
-│ ├── config/
-│ │ ├── database.js # Configuration connexion MySQL
-│ │ └── mongodb.js # Configuration connexion MongoDB
-│ │
-│ ├── models/ # Modèles de données (MVC)
-│ │ ├── ProductModel.js # Gestion produits (MySQL)
-│ │ ├── OrderModel.js # Gestion commandes (MySQL)
-│ │ ├── UserModel.js # Gestion utilisateurs (MySQL)
-│ │ ├── VariantModel.js # Gestion variantes (MySQL)
-│ │ └── ReviewModel.js # Gestion avis (MongoDB)
-│ │
-│ ├── controllers/ # Contrôleurs (MVC)
-│ │ ├── ProductController.js # Logique métier produits
-│ │ ├── OrderController.js # Logique métier commandes
-│ │ ├── AuthController.js # Logique authentification
-│ │ └── ReviewController.js # Logique avis clients
-│ │
-│ ├── routes/ # Routes API (MVC)
-│ │ ├── products.js # Endpoints produits
-│ │ ├── orders.js # Endpoints commandes
-│ │ ├── auth.js # Endpoints authentification
-│ │ ├── reviews.js # Endpoints avis
-│ │ └── index.js # Centralisation des routes
-│ │
-│ ├── middleware/ # Middlewares Express
-│ │ ├── auth.js # Vérification JWT
-│ │ └── errorHandler.js # Gestion centralisée des erreurs
-│ │
-│ ├── database/ # Scripts base de données
-│ │ └── schema.sql # Script création tables MySQL
-│ │ # - categories (6 catégories)
-│ │ # - products (12 produits)
-│ │ # - users (clients + admin)
-│ │ # - orders (commandes)
-│ │ # - order_items (lignes de commande)
-│ │ # - variants (tailles, couleurs, stock)
-│ │
-│ ├── server.js # Point d'entrée serveur Express
-│ ├── package.json # Dépendances et scripts npm
-│ ├── package-lock.json
-│ └── .env # Variables d'environnement
+├── backend/                               SERVEUR EXPRESS
+│   ├── config/
+│   │   ├── database.js                    Pool MySQL (mysql2/promise)
+│   │   └── mongodb.js                     Connexion Mongoose
+│   │
+│   ├── models/                            Modèles SQL
+│   │   ├── ProductModel.js
+│   │   ├── OrderModel.js
+│   │   └── UserModel.js
+│   │
+│   ├── schemas/                           Schémas Mongoose (NoSQL)
+│   │   ├── Review.js
+│   │   ├── CartSession.js
+│   │   └── Log.js
+│   │
+│   ├── controllers/
+│   │   ├── ProductController.js
+│   │   ├── OrderController.js
+│   │   ├── AuthController.js
+│   │   └── ReviewController.js
+│   │
+│   ├── routes/
+│   │   ├── productRoutes.js
+│   │   ├── OrderRoutes.js
+│   │   ├── authRoutes.js
+│   │   └── reviewRoutes.js
+│   │
+│   ├── middleware/
+│   │   ├── authMiddleware.js              Vérification JWT
+│   │   └── adminMiddleware.js             Vérification rôle admin
+│   │
+│   ├── scripts/                           Scripts de seed (avis MongoDB)
+│   ├── utils/
+│   │   └── setFeaturedProduct.js          Utilitaire CLI (mise en avant)
+│   │
+│   ├── server.js                          Point d'entrée
+│   ├── package.json
+│   └── .env                               (non versionné)
 │
-├── docs/ # DOCUMENTATION
-│ └── README.md # Ce fichier
+├── database/
+│   └── schema.sql                         Script de création + jeu de données
 │
-└── .gitignore # Fichiers exclus du versioning
+├── docs/
+│   ├── MCD.md
+│   └── MLD.md
+│
+├── documentation/
+│   ├── MCD.md
+│   ├── MLD.txt
+│   └── figma/
+│       ├── maquettes.md
+│       ├── maquettes/                     13 PNG (7 Desktop + 6 Mobile)
+│       └── prototype/                     Captures du prototype Figma
+│
+├── README.md
+└── .gitignore
+```
 
 ---
 
 ## PRÉREQUIS
 
-Avant de commencer, assurez-vous d'avoir installé les éléments suivants sur votre machine :
+- **Node.js** 18.x ou supérieur
+- **npm** 9.x ou supérieur
+- **MySQL** 8.x
+- **MongoDB** 6.x ou supérieur
+- **Git**
 
-- **Node.js** : version 14.x ou supérieure
-- **npm** : version 6.x ou supérieure
-- **MySQL** : version 8.x ou supérieure
-- **MongoDB** : version 4.x ou supérieure
-- **Git** : pour le clonage du dépôt
+Vérification rapide :
 
-Vérification des installations :
-
-    node --version
-    npm --version
-    mysql --version
-    mongod --version
+```bash
+node --version
+npm --version
+mysql --version
+mongod --version
+```
 
 ---
 
@@ -263,372 +268,332 @@ Vérification des installations :
 
 ### 1. Cloner le dépôt
 
-    git clone https://github.com/Faab8912/prestige-gentlemen.git
-    cd prestige-gentlemen
+```bash
+git clone https://github.com/Faab8912/prestige-gentlemen.git
+cd prestige-gentlemen
+```
 
-### 2. Installation des dépendances Backend
+### 2. Installer les dépendances backend
 
-    cd backend
-    npm install
+```bash
+cd backend
+npm install
+```
 
-Les dépendances suivantes seront installées :
+### 3. Installer les dépendances frontend
 
-- express
-- mysql2
-- mongodb
-- jsonwebtoken
-- bcrypt
-- cors
-- dotenv
+```bash
+cd ../frontend
+npm install
+```
 
-### 3. Installation des dépendances Frontend
+### 4. Créer la base MySQL et charger le schéma
 
-    cd ../frontend
-    npm install
+```bash
+mysql -u root -p
+```
 
-Les dépendances suivantes seront installées :
+Puis dans la session MySQL :
 
-- react
-- react-dom
-- react-router-dom
-- react-bootstrap
-- bootstrap
-- axios
+```sql
+SOURCE database/schema.sql;
+```
 
-### 4. Configuration de la base de données MySQL
+Le script :
 
-Démarrez MySQL et créez la base de données :
+- crée la base `prestige_gentlemen`
+- crée les 6 tables (`users`, `categories`, `products`, `variants`, `orders`, `order_items`)
+- insère 6 catégories, 10 produits, leurs variantes, 1 compte admin et 3 comptes clients pour la démo (peuplent les avis MongoDB)
 
-    mysql -u root -p
+### 5. MongoDB
 
-Puis exécutez le script de création :
+Démarrer le service :
 
-    CREATE DATABASE prestige_gentlemen CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-    USE prestige_gentlemen;
-    SOURCE backend/database/schema.sql;
+```bash
+mongod
+```
 
-Le script créera automatiquement :
+La collection `reviews` est créée automatiquement au premier lancement du backend. Pour la peupler d'exemples, exécuter :
 
-- 6 tables (categories, products, users, orders, order_items, variants)
-- Les données initiales (catégories, produits, variantes, compte admin)
-
-### 5. Configuration de MongoDB
-
-Démarrez le service MongoDB :
-
-    mongod
-
-La collection `reviews` sera créée automatiquement au premier démarrage de l'application.
+```bash
+cd backend
+node scripts/seedAllReviewsV2.js
+```
 
 ---
 
 ## CONFIGURATION
 
-### Configuration Backend
+### Backend — `backend/.env`
 
-Créer un fichier `.env` dans le dossier `backend/` :
+```env
+# MySQL
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=prestige_gentlemen
 
-    # Base de données MySQL
-    DB_HOST=localhost
-    DB_USER=root
-    DB_PASSWORD=
-    DB_NAME=prestige_gentlemen
+# MongoDB
+MONGO_URI=mongodb://localhost:27017/prestige_gentlemen
 
-    # Base de données MongoDB
-    MONGO_URI=mongodb://localhost:27017/prestige_gentlemen
+# JWT
+JWT_SECRET=une_chaine_aleatoire_longue_et_secrete
 
-    # JWT
-    JWT_SECRET=votre_secret_jwt_tres_securise_ici
+# Serveur
+PORT=8000
+```
 
-    # Serveur
-    PORT=8000
+### Frontend — `frontend/.env`
 
-**Important :** Remplacez `votre_secret_jwt_tres_securise_ici` par une chaîne aléatoire sécurisée.
-
-### Configuration Frontend
-
-Créer un fichier `.env` dans le dossier `frontend/` :
-
-    REACT_APP_API_URL=http://localhost:8000
+```env
+REACT_APP_API_URL=http://localhost:8000/api
+```
 
 ---
 
 ## DÉMARRAGE
 
-### Démarrer le serveur Backend
+### Backend
 
-Dans un terminal :
+```bash
+cd backend
+npm start
+```
 
-    cd backend
-    npm start
+Attendu :
 
-Le serveur démarre sur `http://localhost:8000`
-
-Console de confirmation :
-
-    Serveur démarré sur le port 8000
-    Connexion MySQL réussie
-    Connexion MongoDB réussie
-
-### Démarrer l'application Frontend
-
-Dans un nouveau terminal :
-
-    cd frontend
-    npm start
-
-L'application s'ouvre automatiquement sur `http://localhost:3000`
-
----
-
-Serveur démarré sur le port 8000
+```
+Serveur Prestige Gentlemen sur http://localhost:8000
 Connexion MySQL réussie
 Connexion MongoDB réussie
+```
 
-### Démarrer l'application Frontend
+### Frontend
 
-Dans un nouveau terminal :
+Dans un second terminal :
 
-    cd frontend
-    npm start
+```bash
+cd frontend
+npm start
+```
 
-L'application s'ouvre automatiquement sur `http://localhost:3000`
+L'application s'ouvre sur `http://localhost:3000`.
 
 ---
 
 ## UTILISATION
 
-### Accès à l'application
+### URLs
 
-- **URL Front-end** : http://localhost:3000
-- **URL Back-end (API)** : http://localhost:8000/api
+- Front-end : `http://localhost:3000`
+- API back-end : `http://localhost:8000/api`
 
-### Compte de test pour la correction
+### Compte de démonstration
 
-> **Note pour le mentor / correcteur** : ce compte de test est fourni pour permettre l'évaluation du projet. Le dépôt GitHub sera repassé en privé après la correction.
+> Ce compte est fourni pour l'évaluation du projet. Le dépôt GitHub sera repassé en privé après la correction.
 
-**Compte Administrateur** (accès back-office et toutes les fonctionnalités) :
+**Compte administrateur** :
 
 - Email : `admin@prestige-gentlemen.com`
 - Mot de passe : `PrestigeAdmin2026!`
 - Rôle : `admin`
 
-> Mot de passe conforme à la politique CNIL/ANSSI : 18 caractères avec majuscules, minuscules, chiffres et caractère spécial.
+Mot de passe conforme aux recommandations CNIL / ANSSI (18 caractères, majuscules, minuscules, chiffres, caractère spécial).
 
-**Pour tester le parcours utilisateur client**, il est recommandé de **créer un nouveau compte** via le formulaire d'inscription du site (`http://localhost:3000/register`). Cela permet en parallèle de valider la fonctionnalité d'inscription (validation côté client + côté serveur, hashage bcrypt du mot de passe, génération du token JWT à la connexion automatique).
+Pour tester le parcours client, il est recommandé de créer un compte via le formulaire `/register` (permet de valider l'inscription, le hachage bcrypt et l'émission automatique du token JWT).
 
-### Tester le parcours complet
+### Parcours de test
 
-1. **Inscription** : créer un compte client via `/register` (prénom, nom, email, mot de passe)
-2. **Catalogue** : naviguer dans le catalogue, ajouter 2-3 articles au panier
-3. **Commande** : valider la commande avec une adresse de livraison
-4. **Espace client** : consulter l'espace « Mes Commandes » pour voir la commande créée
-5. **Back-office admin** : se déconnecter, puis se reconnecter en admin pour explorer les fonctionnalités d'administration
-
-### Parcours utilisateur type
-
-1. **Page d'accueil** : Consultation des 3 produits mis en avant
-2. **Catalogue** : Navigation dans l'ensemble des produits avec filtres par catégorie
-3. **Fiche produit** : Sélection d'un produit, choix de la taille et couleur
-4. **Panier** : Ajout au panier et modification des quantités
-5. **Inscription/Connexion** : Création de compte ou authentification
-6. **Commande** : Validation et enregistrement de la commande
-
-### Catalogue produits
-
-**8 Costumes :**
-
-1. Costume Élégance Marine - 599€
-2. Costume Élégance Blanc - 699€
-3. Costume 3 pièces Élégance Noire - 549€
-4. Costume 3 pièces Gris Anthracite - 529€
-5. Costume Élégance Vert - 749€
-6. Costume Élégance Bleu Foncé - 449€
-7. Smoking Classique Noir - 699€
-8. Costume Élégance Bleu Roi - 599€
-
-**4 Accessoires :** 9. Chemise Blanche Premium - 89€ 10. Cravate Soie Collection - 49€ 11. Nœud Papillon Noir Satin - 39€ 12. Richelieu Cuir Noir - 189€
-
-Chaque costume propose 3 tailles (48, 50, 52) avec gestion du stock en temps réel.
+1. Inscription via `/register` (prénom, nom, email, mot de passe, téléphone facultatif)
+2. Navigation dans le catalogue `/products`
+3. Sélection d'un produit, choix taille + couleur, ajout au panier
+4. Validation de la commande depuis `/cart` (saisie de l'adresse, méthode de paiement)
+5. Consultation dans `/orders`
+6. Édition du profil dans `/profile`
 
 ---
 
 ## API REST
 
-### Endpoints Produits
+### Produits
 
-| Méthode | Endpoint                       | Description             | Authentification |
-| ------- | ------------------------------ | ----------------------- | ---------------- |
-| GET     | `/api/products`                | Liste tous les produits | Non              |
-| GET     | `/api/products/:id`            | Détails d'un produit    | Non              |
-| GET     | `/api/products?featured=true`  | Produits mis en avant   | Non              |
-| GET     | `/api/products?categoryId=:id` | Produits par catégorie  | Non              |
+| Méthode | Endpoint                       | Auth | Description                  |
+| ------- | ------------------------------ | ---- | ---------------------------- |
+| GET     | `/api/products`                | Non  | Liste tous les produits      |
+| GET     | `/api/products?featured=true`  | Non  | Produits mis en avant        |
+| GET     | `/api/products?categoryId=:id` | Non  | Produits d'une catégorie     |
+| GET     | `/api/products/:id`            | Non  | Détail d'un produit par id   |
+| GET     | `/api/products/slug/:slug`     | Non  | Détail d'un produit par slug |
 
-### Endpoints Authentification
+### Authentification
 
-| Méthode | Endpoint             | Description             | Authentification |
-| ------- | -------------------- | ----------------------- | ---------------- |
-| POST    | `/api/auth/register` | Inscription utilisateur | Non              |
-| POST    | `/api/auth/login`    | Connexion utilisateur   | Non              |
+| Méthode | Endpoint             | Auth | Description    |
+| ------- | -------------------- | ---- | -------------- |
+| POST    | `/api/auth/register` | Non  | Inscription    |
+| POST    | `/api/auth/login`    | Non  | Connexion      |
+| GET     | `/api/auth/profile`  | Oui  | Profil courant |
+| PUT     | `/api/auth/profile`  | Oui  | Édition profil |
 
-**Corps de requête - Register :**
+**Corps de requête `POST /api/auth/register`** :
 
-    {
-      "name": "Jean Dupont",
-      "email": "jean.dupont@email.com",
-      "password": "motdepasse123",
-      "address": "10 rue de la Paix, 75001 Paris",
-      "phone": "0612345678"
-    }
+```json
+{
+  "firstName": "Jean",
+  "lastName": "Dupont",
+  "email": "jean.dupont@email.com",
+  "password": "MotDePasseFort2026",
+  "phone": "0612345678"
+}
+```
 
-**Corps de requête - Login :**
+**Corps de requête `POST /api/auth/login`** :
 
-    {
-      "email": "jean.dupont@email.com",
-      "password": "motdepasse123"
-    }
+```json
+{
+  "email": "jean.dupont@email.com",
+  "password": "MotDePasseFort2026"
+}
+```
 
-**Réponse - Login :**
+**Réponse `POST /api/auth/login`** :
 
-    {
-      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-      "user": {
-        "id": 1,
-        "name": "Jean Dupont",
-        "email": "jean.dupont@email.com"
-      }
-    }
+```json
+{
+  "message": "Connexion réussie",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "firstName": "Jean",
+    "lastName": "Dupont",
+    "email": "jean.dupont@email.com",
+    "phone": "0612345678",
+    "role": "client"
+  }
+}
+```
 
-### Endpoints Commandes
+### Commandes
 
-| Méthode | Endpoint      | Description        | Authentification |
-| ------- | ------------- | ------------------ | ---------------- |
-| POST    | `/api/orders` | Créer une commande | Oui (JWT)        |
+| Méthode | Endpoint                | Auth      | Description                  |
+| ------- | ----------------------- | --------- | ---------------------------- |
+| POST    | `/api/orders`           | Oui (JWT) | Création d'une commande      |
+| GET     | `/api/orders/my-orders` | Oui (JWT) | Historique du client courant |
+| GET     | `/api/orders/:id`       | Oui (JWT) | Détail d'une commande        |
 
-**Corps de requête :**
+### Avis clients (MongoDB)
 
-    {
-      "items": [
-        {
-          "productId": 1,
-          "productName": "Costume Élégance Noire",
-          "variantId": 1,
-          "size": "50",
-          "color": "Noir",
-          "price": 549.00,
-          "quantity": 1
-        }
-      ],
-      "totalAmount": 549.00,
-      "shippingAddress": "10 rue de la Paix, 75001 Paris"
-    }
-
-### Endpoints Avis
-
-| Méthode | Endpoint                  | Description       | Authentification |
-| ------- | ------------------------- | ----------------- | ---------------- |
-| GET     | `/api/reviews/:productId` | Avis d'un produit | Non              |
+| Méthode | Endpoint                          | Auth      | Description                      |
+| ------- | --------------------------------- | --------- | -------------------------------- |
+| POST    | `/api/reviews`                    | Oui (JWT) | Dépose un avis                   |
+| GET     | `/api/reviews/product/:productId` | Non       | Liste les avis d'un produit      |
+| GET     | `/api/reviews/stats`              | Non       | Statistiques (moyennes, comptes) |
+| DELETE  | `/api/reviews/:id`                | Oui (JWT) | Suppression d'un avis            |
 
 ---
 
 ## BASE DE DONNÉES
 
-### MySQL - Structure relationnelle
+### MySQL — Tables
 
-**Table : categories**
-| Champ | Type | Description |
-|-------|------|-------------|
-| id | INT | Identifiant unique (PK) |
-| name | VARCHAR(100) | Nom de la catégorie |
-| slug | VARCHAR(100) | URL-friendly identifier |
-| created_at | TIMESTAMP | Date de création |
+**users**
 
-**Table : products**
-| Champ | Type | Description |
-|-------|------|-------------|
-| id | INT | Identifiant unique (PK) |
-| category_id | INT | Référence catégorie (FK) |
-| name | VARCHAR(200) | Nom du produit |
-| slug | VARCHAR(200) | URL-friendly identifier |
-| description | TEXT | Description détaillée |
-| base_price | DECIMAL(10,2) | Prix de base |
-| image_url | VARCHAR(255) | Chemin de l'image |
-| is_featured | TINYINT(1) | Produit mis en avant |
-| is_active | TINYINT(1) | Produit actif |
-| created_at | TIMESTAMP | Date de création |
-| updated_at | TIMESTAMP | Date de modification |
+| Champ      | Type                         | Description     |
+| ---------- | ---------------------------- | --------------- |
+| id         | INT PK AUTO_INCREMENT        |                 |
+| first_name | VARCHAR(100) NOT NULL        |                 |
+| last_name  | VARCHAR(100) NOT NULL        |                 |
+| email      | VARCHAR(150) NOT NULL UNIQUE |                 |
+| password   | VARCHAR(255) NOT NULL        | Haché bcrypt    |
+| phone      | VARCHAR(20)                  |                 |
+| role       | ENUM('client', 'admin')      | Défaut `client` |
+| created_at | TIMESTAMP                    |                 |
+| updated_at | TIMESTAMP                    |                 |
 
-**Table : users**
-| Champ | Type | Description |
-|-------|------|-------------|
-| id | INT | Identifiant unique (PK) |
-| name | VARCHAR(100) | Nom complet |
-| email | VARCHAR(100) | Email (unique) |
-| password | VARCHAR(255) | Mot de passe hashé |
-| address | TEXT | Adresse complète |
-| phone | VARCHAR(20) | Téléphone |
-| is_admin | TINYINT(1) | Statut administrateur |
-| created_at | TIMESTAMP | Date d'inscription |
+**categories**
 
-**Table : orders**
-| Champ | Type | Description |
-|-------|------|-------------|
-| id | INT | Identifiant unique (PK) |
-| user_id | INT | Référence utilisateur (FK) |
-| total_amount | DECIMAL(10,2) | Montant total |
-| shipping_address | TEXT | Adresse de livraison |
-| status | VARCHAR(50) | Statut (pending, completed) |
-| created_at | TIMESTAMP | Date de commande |
+| Champ         | Type                         |
+| ------------- | ---------------------------- |
+| id            | INT PK                       |
+| name          | VARCHAR(100) NOT NULL UNIQUE |
+| slug          | VARCHAR(100) NOT NULL UNIQUE |
+| description   | TEXT                         |
+| image_url     | VARCHAR(255)                 |
+| display_order | INT DEFAULT 0                |
 
-**Table : order_items**
-| Champ | Type | Description |
-|-------|------|-------------|
-| id | INT | Identifiant unique (PK) |
-| order_id | INT | Référence commande (FK) |
-| product_id | INT | Référence produit (FK) |
-| product_name | VARCHAR(200) | Nom du produit |
-| variant_id | INT | Référence variante (FK) |
-| size | VARCHAR(10) | Taille |
-| color | VARCHAR(50) | Couleur |
-| unit_price | DECIMAL(10,2) | Prix unitaire |
-| quantity | INT | Quantité |
-| subtotal | DECIMAL(10,2) | Sous-total |
+**products**
 
-**Table : variants**
-| Champ | Type | Description |
-|-------|------|-------------|
-| id | INT | Identifiant unique (PK) |
-| product_id | INT | Référence produit (FK) |
-| size | VARCHAR(10) | Taille |
-| color | VARCHAR(50) | Couleur |
-| stock_quantity | INT | Stock disponible |
-| price_modifier | DECIMAL(10,2) | Modificateur de prix |
-| sku | VARCHAR(50) | Référence unique |
-| created_at | TIMESTAMP | Date de création |
-| updated_at | TIMESTAMP | Date de modification |
+| Champ       | Type                              |
+| ----------- | --------------------------------- |
+| id          | INT PK                            |
+| category_id | INT NOT NULL FK -> categories(id) |
+| name        | VARCHAR(200) NOT NULL             |
+| slug        | VARCHAR(200) NOT NULL UNIQUE      |
+| description | TEXT                              |
+| base_price  | DECIMAL(10, 2) NOT NULL           |
+| image_url   | VARCHAR(255)                      |
+| is_featured | BOOLEAN                           |
+| is_active   | BOOLEAN                           |
 
-### MongoDB - Structure NoSQL
+**variants**
 
-**Collection : reviews**
+| Champ          | Type                                              |
+| -------------- | ------------------------------------------------- |
+| id             | INT PK                                            |
+| product_id     | INT NOT NULL FK -> products(id) ON DELETE CASCADE |
+| size           | VARCHAR(10) NOT NULL                              |
+| color          | VARCHAR(50) NOT NULL                              |
+| stock_quantity | INT NOT NULL DEFAULT 0, CHECK >= 0                |
+| price_modifier | DECIMAL(10, 2) DEFAULT 0                          |
+| sku            | VARCHAR(100) UNIQUE                               |
 
-    {
-      "_id": ObjectId,
-      "productId": Number,
-      "userId": Number,
-      "userName": String,
-      "rating": Number,
-      "comment": String,
-      "createdAt": Date
-    }
+Contrainte : `UNIQUE (product_id, size, color)`.
 
-### Relations entre tables
+**orders**
 
-- `products.category_id` → `categories.id` (Many-to-One)
-- `variants.product_id` → `products.id` (One-to-Many)
-- `orders.user_id` → `users.id` (Many-to-One)
-- `order_items.order_id` → `orders.id` (One-to-Many)
-- `order_items.product_id` → `products.id` (Many-to-One)
-- `order_items.variant_id` → `variants.id` (Many-to-One)
+| Champ                | Type                                                              |
+| -------------------- | ----------------------------------------------------------------- |
+| id                   | INT PK                                                            |
+| user_id              | INT NOT NULL FK -> users(id) ON DELETE CASCADE                    |
+| order_number         | VARCHAR(50) NOT NULL UNIQUE                                       |
+| total_amount         | DECIMAL(10, 2) NOT NULL                                           |
+| status               | ENUM('pending', 'confirmed', 'shipped', 'delivered', 'cancelled') |
+| shipping_address     | TEXT NOT NULL                                                     |
+| shipping_city        | VARCHAR(100) NOT NULL                                             |
+| shipping_postal_code | VARCHAR(20) NOT NULL                                              |
+| shipping_country     | VARCHAR(100) DEFAULT 'France'                                     |
+| payment_method       | VARCHAR(50)                                                       |
+| payment_status       | ENUM('pending', 'completed', 'failed')                            |
+| notes                | TEXT                                                              |
+
+**order_items**
+
+| Champ        | Type                                               |
+| ------------ | -------------------------------------------------- |
+| id           | INT PK                                             |
+| order_id     | INT NOT NULL FK -> orders(id) ON DELETE CASCADE    |
+| variant_id   | INT NOT NULL FK -> variants(id) ON DELETE RESTRICT |
+| product_name | VARCHAR(200) NOT NULL                              |
+| size         | VARCHAR(10) NOT NULL                               |
+| color        | VARCHAR(50) NOT NULL                               |
+| quantity     | INT NOT NULL, CHECK > 0                            |
+| unit_price   | DECIMAL(10, 2) NOT NULL                            |
+| subtotal     | DECIMAL(10, 2) NOT NULL                            |
+
+### MongoDB — Collection `reviews`
+
+```javascript
+{
+  productId: Number (indexé),
+  userId: Number,
+  userName: String,
+  rating: Number (1-5),
+  comment: String (max 1000 caractères),
+  verified: Boolean,
+  createdAt: Date
+}
+```
+
+Index composé : `{ productId: 1, createdAt: -1 }` pour lister les avis d'un produit triés du plus récent au plus ancien.
 
 ---
 
@@ -636,160 +601,101 @@ Chaque costume propose 3 tailles (48, 50, 52) avec gestion du stock en temps ré
 
 ### Authentification JWT
 
-- Génération de token lors de la connexion
-- Durée de validité : 24 heures
-- Stockage côté client : localStorage
-- Vérification par middleware sur routes protégées
-- Format : `Authorization: Bearer <token>`
+- Génération de token à la connexion (`AuthController.login`)
+- Durée : 24 heures (`expiresIn: "24h"`)
+- Stockage côté client : `localStorage`
+- Vérification par `authMiddleware.js` sur toutes les routes protégées
+- Format d'envoi : `Authorization: Bearer <token>`
 
-### Protection des mots de passe
+### Mots de passe
 
-- Hashage avec bcrypt (salt rounds : 10)
-- Pas de stockage en clair
-- Validation côté serveur
+- Hachage bcrypt avec salt rounds 10 (`UserModel.create`)
+- Comparaison en temps constant via `bcrypt.compare` (`UserModel.comparePassword`)
+- Aucun stockage en clair
+- Validation côté serveur : champs obligatoires + longueur minimale 8 caractères
 
-### Sécurité des requêtes
+### Requêtes SQL
 
-- Validation des données d'entrée
-- Protection CORS configurée
-- Gestion centralisée des erreurs
-- Requêtes préparées (prévention injection SQL)
+- Requêtes préparées systématiques (`?` + tableau de valeurs) via `mysql2/promise`
+- Aucune concaténation de valeur utilisateur dans une chaîne SQL
 
-### Variables sensibles
+### Divers
 
-- Stockage dans fichiers .env (exclus du versioning)
-- JWT_SECRET non exposé
-- Credentials base de données protégés
+- Anti-énumération de comptes : même message d'erreur pour email inconnu et mot de passe incorrect
+- Codes HTTP sémantiques : 400 (validation), 401 (non authentifié), 403 (non autorisé), 409 (conflit), 500 (erreur serveur)
+- Variables sensibles dans `.env` (listé dans `.gitignore`)
+- CORS basique en développement ; à restreindre au domaine front-end en production
+- Protection XSS naturelle par échappement JSX de React
+- Pas de CSRF possible sur l'API (token en header, pas en cookie)
 
 ---
 
 ## DESIGN
 
-### Maquettes Figma & Prototype interactif
+### Maquettes Figma
 
-L'ensemble du parcours utilisateur a été conçu en amont du développement sous **Figma**, avec **13 maquettes** (7 Desktop + 6 Mobile) et un **prototype interactif** reliant toutes les frames entre elles.
+Conception préalable au développement : **13 maquettes** (7 Desktop + 6 Mobile) et un prototype interactif reliant les frames.
 
-- **Fichier Figma Desktop** : https://www.figma.com/design/uJGLmdW8LmDR1jCmllK5VK/Untitled?node-id=0-1
-- **Fichier Figma Mobile** : https://www.figma.com/design/uJGLmdW8LmDR1jCmllK5VK/Untitled?node-id=37-295
-- **Documentation complète** : voir [`documentation/figma/maquettes.md`](documentation/figma/maquettes.md)
+- Fichier Figma Desktop : https://www.figma.com/design/uJGLmdW8LmDR1jCmllK5VK/Untitled?node-id=0-1
+- Fichier Figma Mobile : https://www.figma.com/design/uJGLmdW8LmDR1jCmllK5VK/Untitled?node-id=37-295
+- Documentation : [`documentation/figma/maquettes.md`](documentation/figma/maquettes.md)
 
-Les maquettes et captures du prototype sont également stockées localement dans :
+Formats standards : Desktop 1440 × 900 px, Mobile portrait 390 × 844 px (iPhone 13/14).
 
-- `documentation/figma/maquettes/` — 13 maquettes statiques (PNG)
-- `documentation/figma/prototype/` — Captures du prototype interactif (Design view + mode Présenter) Desktop & Mobile
+Les maquettes locales sont dans `documentation/figma/maquettes/` (7 Desktop + 6 Mobile) et les captures du prototype dans `documentation/figma/prototype/`.
 
 ### Charte graphique
 
-**Palette de couleurs :**
+**Palette** :
 
-- Bleu principal : `#00497c` (header, liens, boutons secondaires)
-- Bleu clair : `#0074c7` (titre hero, boutons principaux)
-- Noir : `#000000` (hero section, texte, bordures)
+- Bleu marine : `#00497c` (header, boutons secondaires)
+- Bleu clair : `#0074c7` (hero, boutons primaires)
+- Noir : `#000000` (texte, prix)
 - Blanc : `#FFFFFF` (fond, texte sur fond sombre)
 - Or : `#D4AF37` (badges "Recommandé")
-- Gris clair : `#f8f9fa` (fond images en mode contain)
+- Gris clair : `#f8f9fa` (fond neutre)
 
-### Typographie
+**Typographie** : sans-serif système (via Bootstrap), tailles responsive.
 
-- Police principale : Système par défaut (Bootstrap)
-- Tailles : Responsive selon Bootstrap
+### Responsive design
 
-### Interface responsive
+Approche mobile-first, breakpoints Bootstrap :
 
-- Mobile first approach
-- Breakpoints Bootstrap :
-  - xs : < 576px
-  - sm : ≥ 576px
-  - md : ≥ 768px
-  - lg : ≥ 992px
-  - xl : ≥ 1200px
-
-### Composants UI
-
-- Navigation : Navbar Bootstrap
-- Cards produits : Bootstrap Cards
-- Formulaires : Bootstrap Forms
-- Boutons : Bootstrap Buttons
-- Grilles : Bootstrap Grid System
+- xs (< 576 px) : mobile portrait, cartes empilées
+- sm (>= 576 px) : mobile paysage, 2 cartes par ligne
+- md (>= 768 px) : tablette, 3 cartes par ligne
+- lg (>= 992 px) : desktop, 4 cartes par ligne
 
 ---
 
-## COMPÉTENCES DÉVELOPPÉES
+## COMPÉTENCES DWWM
 
-Ce projet couvre l'intégralité des compétences requises pour le Titre Professionnel Développeur Web et Web Mobile :
+Ce projet couvre les 8 compétences du référentiel DWWM (RNCP 37674).
 
-### CCP 1 - Développer la partie front-end d'une application web ou web mobile sécurisée
+### CCP 1 — Front-end sécurisé
 
-**Compétences mises en œuvre :**
+1. **Installer et configurer son environnement de travail** — Node.js, npm, VS Code, Git.
+2. **Maquetter des interfaces utilisateur** — Figma (13 écrans, prototype interactif).
+3. **Réaliser des interfaces utilisateur statiques** — HTML5 sémantique, CSS3, Bootstrap 5, composants React.
+4. **Développer la partie dynamique** — hooks React (`useState`, `useEffect`, `useContext`), Context API, React Router, appels Axios.
 
-1. **Installer et configurer son environnement de travail**
-   - Installation Node.js, npm, React
-   - Configuration VS Code
-   - Gestion des dépendances avec npm
+### CCP 2 — Back-end sécurisé
 
-2. **Maquetter des interfaces utilisateur**
-   - 8 pages complètes (Home, Products, ProductDetail, Cart, Login, Register, Admin, NotFound)
-   - Wireframing et conception UI
-   - Respect de la charte graphique
-
-3. **Réaliser des interfaces utilisateur statiques**
-   - HTML5 sémantique
-   - CSS3 et Bootstrap 5
-   - Composants React réutilisables
-   - Design responsive
-
-4. **Développer la partie dynamique des interfaces utilisateur**
-   - React (hooks : useState, useEffect)
-   - Context API pour gestion d'état globale
-   - React Router pour navigation
-   - Appels API asynchrones avec Axios
-   - Gestion des formulaires
-   - Affichage conditionnel
-
-### CCP 2 - Développer la partie back-end d'une application web ou web mobile sécurisée
-
-**Compétences mises en œuvre :**
-
-1. **Mettre en place une base de données relationnelle**
-   - Conception du modèle de données (6 tables)
-   - Création du schéma MySQL
-   - Relations entre tables (clés étrangères)
-   - Normalisation des données
-   - Index pour optimisation
-
-2. **Développer des composants d'accès aux données SQL et NoSQL**
-   - Requêtes SQL (SELECT, INSERT, UPDATE, DELETE)
-   - Requêtes préparées pour sécurité
-   - Jointures entre tables
-   - Connexion MongoDB
-   - Opérations CRUD NoSQL
-
-3. **Développer des composants métier côté serveur**
-   - Architecture MVC (Models, Controllers, Routes)
-   - API REST complète
-   - Logique métier (calculs, validations)
-   - Authentification JWT
-   - Hashage bcrypt
-   - Middleware de sécurité
-   - Gestion des erreurs
-
-4. **Documenter le déploiement d'une application**
-   - README.md complet
-   - Instructions d'installation
-   - Configuration requise
-   - Documentation API
-   - Schéma de base de données
+5. **Mettre en place une base de données relationnelle** — MCD / MLD / MPD (démarche Merise), 6 tables MySQL, contraintes d'intégrité, index.
+6. **Développer des composants d'accès aux données SQL et NoSQL** — `mysql2/promise` (requêtes préparées), Mongoose (schéma `Review` + agrégation `$group`).
+7. **Développer des composants métier côté serveur** — Architecture MVC, API REST, transaction SQL atomique (`OrderModel.create`), authentification JWT + bcrypt, middleware d'authentification.
+8. **Documenter le déploiement d'une application** — README complet, script SQL versionné, configuration `.env` documentée, structure du projet.
 
 ---
 
 ## AUTEUR
 
-Fabrice Manho - Titre Professionnel Développeur Web et Web Mobile  
-Centre Européen de Formation - Promotion Avril 2025 - 2026
+**Fabrice Manho** — Titre Professionnel Développeur Web et Web Mobile
+CEF — Centre Européen de Formation — Promotion Avril 2025 - 2026
 
 ---
 
 ## LICENCE
 
-Projet pédagogique - CEF 2026  
-Images: Pexels.com, Unsplash.com
+Projet pédagogique - CEF 2026.
+Images : Pexels.com, Unsplash.com.
