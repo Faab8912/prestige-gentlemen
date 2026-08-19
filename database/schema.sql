@@ -1,6 +1,12 @@
 -- Prestige Gentlemen - Schéma de base de données MySQL
 -- E-commerce costumes de mariage haut de gamme
 
+-- Force le client MySQL a interpreter ce fichier en UTF-8 (evite le double
+-- encoding des accents quand le script est charge via docker-entrypoint-initdb.d :
+-- par defaut, character_set_client=utf8mb3 lit les octets UTF-8 comme du Latin-1
+-- puis re-encode, ce qui donne "Ã©" au lieu de "e" en base).
+SET NAMES utf8mb4;
+
 -- Création de la base de données
 CREATE DATABASE IF NOT EXISTS prestige_gentlemen CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE prestige_gentlemen;

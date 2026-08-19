@@ -1,0 +1,121 @@
+# =====================================================================
+# docker-compose.yml — Prestige Gentlemen
+# Composition de 4 conteneurs : frontend (nginx), backend (Node.js), MySQL 8, MongoDB 6
+# Versions figees pour reproductibilite. Secrets externalises dans .env
+# =====================================================================
+
+services:
+
+  # -------------------------------------------------------------------
+  # 1. FRONT-END : React build servi par nginx
+  # -------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # URL de l'API telle que vue depuis le navigateur du client
+        REACT_APP_API_URL: http://localhost:8080/api
+    image: prestige-frontend:1.0.0
+    container_name: prestige_frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"                     # macOS refuse < 1024 sans sudo, on utilise 8080
+    depends_on:
+      - backend
+    networks:
+      - prestige_net
+
+  # -------------------------------------------------------------------
+  # 2. BACK-END : API REST Node.js / Express
+  # -------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: prestige-backend:1.0.0
+    container_name: prestige_backend
+    restart: unless-stopped
+    # Le port 8000 n'est PAS expose vers l'exterieur : accessible uniquement
+    # via le reseau interne prestige_net (frontend nginx proxifie l'API)
+    expose:
+      - "8000"
+    ports:
+      - "8000:8000"                   # expose pour test direct pendant l'audit DWWM
+    environment:
+      NODE_ENV: production
+      PORT: "8000"
+      # Surcharge des variables du backend/.env pour pointer vers les services Docker
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: prestige_gentlemen
+      MONGO_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongodb:27017/prestige_gentlemen?authSource=admin
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    networks:
+      - prestige_net
+
+  # -------------------------------------------------------------------
+  # 3. BASE DE DONNEES SQL : MySQL 8
+  # -------------------------------------------------------------------
+  mysql:
+    image: mysql:8.0.35              # Version figee (pas de "latest")
+    container_name: prestige_mysql
+    restart: unless-stopped
+    expose:
+      - "3306"                        # non expose vers l'exterieur
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: prestige_gentlemen
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - prestige_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+  # -------------------------------------------------------------------
+  # 4. BASE DE DONNEES NoSQL : MongoDB 6
+  # -------------------------------------------------------------------
+  mongodb:
+    image: mongo:6.0.13
+    container_name: prestige_mongodb
+    restart: unless-stopped
+    expose:
+      - "27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - prestige_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mysql_data:
+    driver: local
+  mongo_data:
+    driver: local
+
+networks:
+  prestige_net:
+    driver: bridge

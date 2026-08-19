@@ -9,6 +9,11 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  // Charset utf8mb4 : indispensable pour lire correctement les caracteres
+  // accentues (e, e, a, c...) et les emojis dans les avis clients. Sans ce
+  // parametre, mysql2 negocie utf8mb3 par defaut et les octets sont mal
+  // interpretes cote client (le fameux "Ã©" au lieu de "e").
+  charset: "utf8mb4",
 });
 
 const testConnection = async () => {
