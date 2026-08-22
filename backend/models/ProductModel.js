@@ -27,7 +27,7 @@ class Product {
         query += " AND p.is_featured = 1";
       }
 
-      query += " GROUP BY p.id ORDER BY p.created_at DESC";
+      query += " GROUP BY p.id ORDER BY p.display_order ASC, p.id ASC";
 
       const [rows] = await pool.query(query, params);
       return rows;
