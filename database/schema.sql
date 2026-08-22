@@ -57,13 +57,15 @@ CREATE TABLE products (
     image_url VARCHAR(255),
     is_featured BOOLEAN DEFAULT FALSE,
     is_active BOOLEAN DEFAULT TRUE,
+    display_order INT DEFAULT 100,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE,
     INDEX idx_category (category_id),
     INDEX idx_slug (slug),
     INDEX idx_featured (is_featured),
-    INDEX idx_active (is_active)
+    INDEX idx_active (is_active),
+    INDEX idx_display_order (display_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Table VARIANTS (tailles, couleurs, stock)
@@ -138,17 +140,19 @@ INSERT INTO categories (name, slug, description, display_order) VALUES
 ('Chaussures', 'chaussures', 'Chaussures en cuir pour compléter votre tenue', 6);
 
 -- Insertion des produits (exemples)
-INSERT INTO products (category_id, name, slug, description, base_price, is_featured) VALUES
-(1, 'Costume 3 pièces Élégance Noire', 'costume-3-pieces-elegance-noire', 'Costume complet noir en laine italienne, coupe slim', 549.00, TRUE),
-(1, 'Costume 3 pièces Marine Premium', 'costume-3-pieces-marine-premium', 'Costume bleu marine en tissu premium avec gilet assorti', 599.00, TRUE),
-(1, 'Costume 3 pièces Gris Anthracite', 'costume-3-pieces-gris-anthracite', 'Costume gris anthracite moderne, parfait pour toutes saisons', 529.00, FALSE),
-(2, 'Smoking Classique Noir', 'smoking-classique-noir', 'Smoking traditionnel noir avec revers satin', 699.00, TRUE),
-(2, 'Smoking Blanc Ivoire', 'smoking-blanc-ivoire', 'Smoking blanc cassé pour mariages d\'été', 749.00, FALSE),
-(3, 'Costume Lin Beige', 'costume-lin-beige', 'Costume en lin naturel pour mariages champêtres', 449.00, FALSE),
-(4, 'Chemise Blanche Premium', 'chemise-blanche-premium', 'Chemise blanche en coton égyptien', 89.00, FALSE),
-(5, 'Cravate Soie Bleue', 'cravate-soie-bleue', 'Cravate en soie pure bleu marine', 49.00, FALSE),
-(5, 'Nœud Papillon Noir Satin', 'noeud-papillon-noir-satin', 'Nœud papillon classique noir', 39.00, FALSE),
-(6, 'Richelieu Cuir Noir', 'richelieu-cuir-noir', 'Chaussures Richelieu en cuir italien', 189.00, FALSE);
+INSERT INTO products (category_id, name, slug, description, base_price, image_url, is_featured, display_order) VALUES
+(1, 'Costume 3 pièces Élégance Noire', 'costume-3-pieces-elegance-noire', 'Costume complet noir en laine italienne, coupe slim', 549.00, '/images/costume-noir.jpg', TRUE, 20),
+(1, 'Costume Élégance Marine', 'costume-elegance-marine', 'Costume bleu marine en tissu premium avec gilet assorti', 599.00, '/images/costume-marine.jpg', TRUE, 10),
+(1, 'Costume 3 pièces Gris Anthracite', 'costume-3-pieces-gris-anthracite', 'Costume gris anthracite moderne, parfait pour toutes saisons', 529.00, '/images/costume-gris.jpg', FALSE, 40),
+(2, 'Smoking Classique Noir', 'smoking-classique-noir', 'Smoking traditionnel noir avec revers satin', 699.00, '/images/smoking.jpg', FALSE, 70),
+(1, 'Costume Élégance Blanc', 'costume-elegance-blanc', 'Costume blanc élégant pour cérémonies et mariages d\'été', 699.00, '/images/costume-blanc.jpg', TRUE, 30),
+(1, 'Costume Élégance Bleu Foncé', 'costume-elegance-bleu-fonce', 'Costume bleu foncé raffiné pour cérémonies et mariages', 449.00, '/images/costume-bleu-fonce.jpg', FALSE, 60),
+(4, 'Chemise Blanche Premium', 'chemise-blanche-premium', 'Chemise blanche en coton égyptien', 89.00, '/images/chemise-blanche.jpg', FALSE, 90),
+(5, 'Cravate Soie Bleue', 'cravate-soie-bleue', 'Cravate en soie pure bleu marine', 49.00, '/images/cravate.jpg', FALSE, 100),
+(5, 'Nœud Papillon Noir Satin', 'noeud-papillon-noir-satin', 'Nœud papillon classique noir', 39.00, '/images/noeud-papillon.jpg', FALSE, 110),
+(6, 'Richelieu Cuir Noir', 'richelieu-cuir-noir', 'Chaussures Richelieu en cuir italien', 189.00, '/images/chaussures.jpg', FALSE, 120),
+(1, 'Costume Élégance Vert', 'costume-elegance-vert', 'Costume vert profond pour mariages d\'automne, coupe moderne', 749.00, '/images/costume-vert.jpg', FALSE, 50),
+(1, 'Costume Élégance Bleu Roi', 'costume-elegance-bleu-roi', 'Costume bleu roi vibrant pour cérémonies distinguées', 599.00, '/images/costume-bleu-roi.jpg', FALSE, 80);
 
 -- Insertion des variants (tailles et couleurs avec stock)
 INSERT INTO variants (product_id, size, color, stock_quantity, sku) VALUES
@@ -195,7 +199,21 @@ INSERT INTO variants (product_id, size, color, stock_quantity, sku) VALUES
 (10, '43', 'Noir', 12, 'RICH-N-43'),
 (10, '44', 'Noir', 10, 'RICH-N-44'),
 (10, '45', 'Noir', 7, 'RICH-N-45'),
-(10, '46', 'Noir', 5, 'RICH-N-46');
+(10, '46', 'Noir', 5, 'RICH-N-46'),
+
+-- Costume Élégance Vert (tailles 46 à 54)
+(11, '46', 'Vert', 4, 'VER-V-46'),
+(11, '48', 'Vert', 7, 'VER-V-48'),
+(11, '50', 'Vert', 9, 'VER-V-50'),
+(11, '52', 'Vert', 6, 'VER-V-52'),
+(11, '54', 'Vert', 4, 'VER-V-54'),
+
+-- Costume Élégance Bleu Roi (tailles 46 à 54)
+(12, '46', 'Bleu Roi', 5, 'BR-BR-46'),
+(12, '48', 'Bleu Roi', 8, 'BR-BR-48'),
+(12, '50', 'Bleu Roi', 10, 'BR-BR-50'),
+(12, '52', 'Bleu Roi', 7, 'BR-BR-52'),
+(12, '54', 'Bleu Roi', 4, 'BR-BR-54');
 
 -- Insertion d'un utilisateur administrateur (credentials fournis sur demande au mentor ou au jury)
 -- Politique de mot de passe admin : 12+ caracteres avec majuscules, minuscules, chiffres et caracteres speciaux (conforme CNIL/ANSSI)

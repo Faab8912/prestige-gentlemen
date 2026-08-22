@@ -46,20 +46,20 @@ function ProductsPage() {
         averageRating: stats[p.id]?.averageRating || 0,
       }));
 
-      // Ordre personnalisé exact selon tes fichiers images
+      // Ordre personnalisé exact selon la maquette Figma (page Produits)
       const customOrder = {
-        2: 1, // Costume Élégance Marine
-        12: 2, // Costume Élégance Blanc
-        1: 3, // Costume 3 pièces Élégance Noire
-        3: 4, // Costume 3 pièces Gris Anthracite
-        5: 5, // Costume Élégance Vert
-        6: 6, // Costume Élégance Bleu Foncé
-        4: 7, // Smoking Classique Noir
-        14: 8, // Costume Élégance Bleu Roi ← NOUVEAU
-        7: 9, // Chemise Blanche Premium
-        8: 10, // Cravate Soie Bleue
-        9: 11, // Nœud Papillon Noir Satin
-        10: 12, // Richelieu Cuir Noir
+        2: 1,   // Costume Élégance Marine
+        5: 2,   // Costume Élégance Blanc
+        1: 3,   // Costume 3 pièces Élégance Noire
+        3: 4,   // Costume 3 pièces Gris Anthracite
+        11: 5,  // Costume Élégance Vert
+        6: 6,   // Costume Élégance Bleu Foncé
+        4: 7,   // Smoking Classique Noir
+        12: 8,  // Costume Élégance Bleu Roi
+        7: 9,   // Chemise Blanche Premium
+        10: 10, // Richelieu Cuir Noir
+        9: 11,  // Nœud Papillon Noir Satin
+        8: 12,  // Cravate Soie Bleue
       };
 
       const sortedProducts = productsWithStats.sort((a, b) => {

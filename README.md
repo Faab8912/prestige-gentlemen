@@ -39,7 +39,7 @@ L'application permet aux utilisateurs de consulter un catalogue de produits, de 
 
 ### Espace client
 
-- Consultation du catalogue de produits (10 produits en base initiale, extensible)
+- Consultation du catalogue de produits (12 produits en base initiale, extensible)
 - Filtrage par catégorie (Costumes 3 pièces, Smokings, Costumes casual chic, Chemises, Accessoires, Chaussures)
 - Fiche produit détaillée avec :
   - Image du produit
@@ -303,7 +303,7 @@ Le script :
 
 - crée la base `prestige_gentlemen`
 - crée les 6 tables (`users`, `categories`, `products`, `variants`, `orders`, `order_items`)
-- insère 6 catégories, 10 produits, leurs variantes, 1 compte admin et 3 comptes clients pour la démo (peuplent les avis MongoDB)
+- insère 6 catégories, 12 produits, leurs variantes, 1 compte admin et 3 comptes clients pour la démo (peuplent les avis MongoDB)
 
 ### 5. MongoDB
 
