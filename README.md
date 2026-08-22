@@ -14,7 +14,8 @@ Projet réalisé dans le cadre de la formation **Titre Professionnel Développeu
 - [Architecture](#architecture)
 - [Structure du projet](#structure-du-projet)
 - [Prérequis](#prerequis)
-- [Installation](#installation)
+- [Lancement avec Docker Compose (recommandé)](#docker)
+- [Installation native](#installation)
 - [Configuration](#configuration)
 - [Démarrage](#demarrage)
 - [Utilisation](#utilisation)
@@ -247,8 +248,21 @@ prestige-gentlemen/
 
 ## PRÉREQUIS
 
-- **Node.js** 18.x ou supérieur
-- **npm** 9.x ou supérieur
+Deux options possibles pour exécuter le projet.
+
+### Option A — Docker Desktop (recommandée)
+
+Un seul prérequis :
+
+- **Docker Desktop** 4.x ou supérieur ([télécharger](https://www.docker.com/products/docker-desktop/))
+- **Git**
+
+Aucune installation de Node, MySQL ou MongoDB requise : tout est fourni par les conteneurs.
+
+### Option B — Installation native
+
+- **Node.js** 20.x ou supérieur
+- **npm** 10.x ou supérieur
 - **MySQL** 8.x
 - **MongoDB** 6.x ou supérieur
 - **Git**
@@ -264,7 +278,90 @@ mongod --version
 
 ---
 
-## INSTALLATION
+## LANCEMENT AVEC DOCKER COMPOSE (recommandé)
+
+Cette méthode est la plus rapide pour évaluer le projet : elle démarre l'ensemble de la stack (frontend, backend, MySQL, MongoDB) en une seule commande, sans installation locale d'aucune base de données.
+
+### 1. Cloner le dépôt
+
+```bash
+git clone https://github.com/Faab8912/prestige-gentlemen.git
+cd prestige-gentlemen
+```
+
+### 2. Créer le fichier `.env` à la racine
+
+Copier le modèle `.env.example` et ajuster les valeurs si besoin :
+
+```bash
+cp .env.example .env
+```
+
+Le fichier `.env` contient les credentials MySQL, MongoDB et le secret JWT. Les valeurs par défaut fonctionnent pour un usage local.
+
+### 3. Démarrer les quatre services
+
+```bash
+docker compose up -d --build
+```
+
+Les quatre conteneurs se lancent dans l'ordre : `mysql` et `mongodb` d'abord, puis `backend` (une fois les bases healthy), puis `frontend` (nginx).
+
+Compter 40 à 60 secondes au premier démarrage. Les healthchecks garantissent que le backend n'essaie pas de se connecter avant que les bases soient prêtes.
+
+### 4. Vérifier que les quatre conteneurs sont healthy
+
+```bash
+docker compose ps
+```
+
+Résultat attendu :
+
+```
+NAME                STATUS
+prestige_frontend   Up (healthy)
+prestige_backend    Up (healthy)
+prestige_mysql      Up (healthy)
+prestige_mongodb    Up (healthy)
+```
+
+### 5. Peupler les avis clients dans MongoDB
+
+Le catalogue des 12 produits est initialisé automatiquement par MySQL au premier démarrage (via `schema.sql`). Pour peupler également les avis clients (26 avis fictifs répartis sur les 12 produits) :
+
+```bash
+docker exec prestige_backend node scripts/seedAllReviewsV2.js
+```
+
+### 6. Ouvrir l'application
+
+- Frontend : [http://localhost:8080](http://localhost:8080)
+- API back-end : [http://localhost:8000/api](http://localhost:8000/api)
+
+### 7. Arrêt et suppression
+
+```bash
+# Arrêter les conteneurs (les données MySQL/MongoDB sont conservées)
+docker compose down
+
+# Arrêter ET supprimer les volumes (BDD réinitialisée au prochain démarrage)
+docker compose down -v
+```
+
+### Architecture des 4 services
+
+| Service | Image | Ports exposés | Rôle |
+|---|---|:---:|---|
+| **frontend** | `nginx:1.25-alpine` (multi-stage build depuis `node:20.18-alpine`) | `8080:80` | Sert le build React statique |
+| **backend** | `node:20.18-alpine` (utilisateur non-root) | `8000:8000` | API REST Express |
+| **mysql** | `mysql:8.0.35` | `3306` interne | BDD relationnelle (users, catalog, orders) |
+| **mongodb** | `mongo:6.0.13` | `27017` interne | Collection `reviews` (avis clients) |
+
+Chaque service dispose d'un **healthcheck** dédié (wget BusyBox pour nginx/backend, `mysqladmin ping` pour MySQL, `mongosh` pour MongoDB). Les dépendances de démarrage sont gérées par `depends_on: condition: service_healthy`.
+
+---
+
+## INSTALLATION NATIVE
 
 ### 1. Cloner le dépôt
 
@@ -684,7 +781,7 @@ Ce projet couvre les 8 compétences du référentiel DWWM (RNCP 37674).
 5. **Mettre en place une base de données relationnelle** — MCD / MLD / MPD (démarche Merise), 6 tables MySQL, contraintes d'intégrité, index.
 6. **Développer des composants d'accès aux données SQL et NoSQL** — `mysql2/promise` (requêtes préparées), Mongoose (schéma `Review` + agrégation `$group`).
 7. **Développer des composants métier côté serveur** — Architecture MVC, API REST, transaction SQL atomique (`OrderModel.create`), authentification JWT + bcrypt, middleware d'authentification.
-8. **Documenter le déploiement d'une application** — README complet, script SQL versionné, configuration `.env` documentée, structure du projet.
+8. **Documenter le déploiement d'une application** — Conteneurisation Docker Compose (4 services : nginx + node + mysql + mongodb), Dockerfiles multi-stage, healthchecks sur les 4 services, procédure de lancement en une commande (`docker compose up -d`), README complet, script SQL versionné, configuration `.env` documentée.
 
 ---
 

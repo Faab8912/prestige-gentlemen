@@ -15,7 +15,9 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 
 const MONGODB_URI =
-  process.env.MONGODB_URI || "mongodb://localhost:27017/prestige_gentlemen";
+  process.env.MONGO_URI ||
+  process.env.MONGODB_URI ||
+  "mongodb://localhost:27017/prestige_gentlemen";
 
 const reviewSchema = new mongoose.Schema({
   productId: { type: Number, required: true, index: true },
@@ -65,10 +67,11 @@ const reviewsByProduct = {
     { reviewer: 6, rating: 5, comment: "Pour une cérémonie chic, c'est exactement ce qu'il faut. Tissu noble, coupe traditionnelle réussie." },
     { reviewer: 4, rating: 4, comment: "Très belle pièce. Le tissu noir est profond, le tombé est parfait. À conseiller pour les soirées habillées." },
   ],
-  // 5. Costume Élégance Vert
+  // 5. Costume Élégance Blanc
   5: [
-    { reviewer: 1, rating: 5, comment: "Couleur originale et raffinée, parfaite pour se démarquer sans excès. La coupe est très bien réalisée." },
-    { reviewer: 8, rating: 4, comment: "Très satisfait, le vert est subtil et le tissu de qualité. Idéal pour un mariage en pleine nature." },
+    { reviewer: 8, rating: 5, comment: "Costume blanc d'une grande élégance, parfait pour un mariage estival ou en bord de mer. La coupe est moderne et flatteuse." },
+    { reviewer: 1, rating: 5, comment: "Pièce originale qui fait son effet. Le blanc reste classieux, je l'ai porté à mon mariage et tout le monde l'a remarqué." },
+    { reviewer: 4, rating: 4, comment: "Très belle qualité. Petit bémol : le blanc est plus salissant qu'un costume sombre, mais c'est inhérent à la couleur." },
   ],
   // 6. Costume Élégance Bleu Foncé
   6: [
@@ -98,14 +101,13 @@ const reviewsByProduct = {
     { reviewer: 3, rating: 5, comment: "Richelieu très élégantes, je les ai portées toute la journée du mariage sans inconfort." },
     { reviewer: 5, rating: 4, comment: "Belle paire, le cuir se patine joliment. Prévoir un temps d'adaptation pour les premières heures." },
   ],
-  // 12. Costume Élégance Blanc
-  12: [
-    { reviewer: 8, rating: 5, comment: "Costume blanc d'une grande élégance, parfait pour un mariage estival ou en bord de mer. La coupe est moderne et flatteuse." },
-    { reviewer: 1, rating: 5, comment: "Pièce originale qui fait son effet. Le blanc reste classieux, je l'ai porté à mon mariage et tout le monde l'a remarqué." },
-    { reviewer: 4, rating: 4, comment: "Très belle qualité. Petit bémol : le blanc est plus salissant qu'un costume sombre, mais c'est inhérent à la couleur." },
+  // 11. Costume Élégance Vert
+  11: [
+    { reviewer: 1, rating: 5, comment: "Couleur originale et raffinée, parfaite pour se démarquer sans excès. La coupe est très bien réalisée." },
+    { reviewer: 8, rating: 4, comment: "Très satisfait, le vert est subtil et le tissu de qualité. Idéal pour un mariage en pleine nature." },
   ],
-  // 14. Costume Élégance Bleu Roi
-  14: [
+  // 12. Costume Élégance Bleu Roi
+  12: [
     { reviewer: 7, rating: 5, comment: "Couleur magnifique, le bleu roi est éclatant sans être criard. Parfait pour un événement formel ou un mariage." },
     { reviewer: 2, rating: 4, comment: "Très satisfait. La coupe moderne est bien réalisée, le tissu est agréable. Une couleur qui change du noir habituel." },
     { reviewer: 5, rating: 5, comment: "Costume original et élégant. Il attire les regards à coup sûr, idéal pour qui veut sortir des sentiers battus." },

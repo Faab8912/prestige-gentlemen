@@ -145,7 +145,7 @@ INSERT INTO products (category_id, name, slug, description, base_price, image_ur
 (1, 'Costume Élégance Marine', 'costume-elegance-marine', 'Costume bleu marine en tissu premium avec gilet assorti', 599.00, '/images/costume-marine.jpg', TRUE, 10),
 (1, 'Costume 3 pièces Gris Anthracite', 'costume-3-pieces-gris-anthracite', 'Costume gris anthracite moderne, parfait pour toutes saisons', 529.00, '/images/costume-gris.jpg', FALSE, 40),
 (2, 'Smoking Classique Noir', 'smoking-classique-noir', 'Smoking traditionnel noir avec revers satin', 699.00, '/images/smoking.jpg', FALSE, 70),
-(1, 'Costume Élégance Blanc', 'costume-elegance-blanc', 'Costume blanc élégant pour cérémonies et mariages d\'été', 699.00, '/images/costume-blanc.jpg', TRUE, 30),
+(1, 'Costume Élégance Blanc', 'costume-elegance-blanc', 'Costume blanc élégant en noir et blanc, parfait pour les mariages et événements formels. Coupe moderne et tissu de qualité premium.', 699.00, '/images/costume-blanc.jpg', TRUE, 30),
 (1, 'Costume Élégance Bleu Foncé', 'costume-elegance-bleu-fonce', 'Costume bleu foncé raffiné pour cérémonies et mariages', 449.00, '/images/costume-bleu-fonce.jpg', FALSE, 60),
 (4, 'Chemise Blanche Premium', 'chemise-blanche-premium', 'Chemise blanche en coton égyptien', 89.00, '/images/chemise-blanche.jpg', FALSE, 90),
 (5, 'Cravate Soie Bleue', 'cravate-soie-bleue', 'Cravate en soie pure bleu marine', 49.00, '/images/cravate.jpg', FALSE, 100),
@@ -180,6 +180,18 @@ INSERT INTO variants (product_id, size, color, stock_quantity, sku) VALUES
 (4, '48', 'Noir', 4, 'SMO-N-48'),
 (4, '50', 'Noir', 6, 'SMO-N-50'),
 (4, '52', 'Noir', 5, 'SMO-N-52'),
+
+-- Costume Élégance Blanc (tailles 48 à 52, alignées Figma)
+(5, '48', 'Blanc', 5, 'CEB-B-48'),
+(5, '50', 'Blanc', 8, 'CEB-B-50'),
+(5, '52', 'Blanc', 6, 'CEB-B-52'),
+
+-- Costume Élégance Bleu Foncé (tailles 46 à 54)
+(6, '46', 'Bleu Foncé', 5, 'BF-BF-46'),
+(6, '48', 'Bleu Foncé', 8, 'BF-BF-48'),
+(6, '50', 'Bleu Foncé', 10, 'BF-BF-50'),
+(6, '52', 'Bleu Foncé', 7, 'BF-BF-52'),
+(6, '54', 'Bleu Foncé', 4, 'BF-BF-54'),
 
 -- Chemises (tailles S à XXL)
 (7, 'S', 'Blanc', 20, 'CHM-B-S'),
