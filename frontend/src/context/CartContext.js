@@ -11,15 +11,10 @@ export const useCart = () => {
 };
 
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState([]);
-
-  // Charger le panier depuis localStorage au démarrage
-  useEffect(() => {
-    const savedCart = localStorage.getItem("cart");
-    if (savedCart) {
-      setCartItems(JSON.parse(savedCart));
-    }
-  }, []);
+  // Initialisation lazy : lecture du localStorage dès le premier rendu
+  const [cartItems, setCartItems] = useState(() =>
+    JSON.parse(localStorage.getItem("cart") || "[]")
+  );
 
   // Sauvegarder le panier dans localStorage à chaque modification
   useEffect(() => {
@@ -47,10 +42,12 @@ export const CartProvider = ({ children }) => {
       );
 
       if (existingItemIndex > -1) {
-        // Mettre à jour la quantité
-        const newItems = [...prevItems];
-        newItems[existingItemIndex].quantity += quantity;
-        return newItems;
+        // Mettre à jour la quantité sans modifier l'ancien état
+        return prevItems.map((item, index) =>
+          index === existingItemIndex
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
       } else {
         // Ajouter nouveau produit
         return [...prevItems, cartItem];
