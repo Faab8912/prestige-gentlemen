@@ -1,5 +1,6 @@
 const { pool } = require("../config/database");
 const bcrypt = require("bcrypt");
+const { hashPassword } = require("../utils/passwordHasher");
 
 class User {
   static async findByEmail(email) {
@@ -27,7 +28,7 @@ class User {
 
   static async create(userData) {
     try {
-      const hashedPassword = await bcrypt.hash(userData.password, 10);
+      const hashedPassword = await hashPassword(userData.password);
 
       const [result] = await pool.query(
         "INSERT INTO users (first_name, last_name, email, password, phone, role) VALUES (?, ?, ?, ?, ?, ?)",

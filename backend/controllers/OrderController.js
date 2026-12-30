@@ -1,5 +1,5 @@
 const Order = require("../models/OrderModel");
-
+const { calculateOrderTotal } = require("../utils/orderCalculator");
 class OrderController {
   static async createOrder(req, res) {
     try {
@@ -27,11 +27,7 @@ class OrderController {
         });
       }
 
-      const totalAmount = items.reduce(
-        (total, item) =>
-          total + parseFloat(item.price) * parseInt(item.quantity),
-        0
-      );
+      const totalAmount = calculateOrderTotal(items);
       const orderData = {
         userId: req.userId,
         items,

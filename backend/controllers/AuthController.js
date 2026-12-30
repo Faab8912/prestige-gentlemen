@@ -1,5 +1,6 @@
 const User = require("../models/UserModel");
 const jwt = require("jsonwebtoken");
+const { isValidEmail } = require("../utils/validators");
 
 class AuthController {
   static async register(req, res) {
@@ -19,9 +20,8 @@ class AuthController {
         });
       }
 
-      // Validation basique du format email (défense en profondeur côté serveur)
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) {
+      // Validation du format email (défense en profondeur côté serveur)
+      if (!isValidEmail(email)) {
         return res.status(400).json({
           message: "Format d'email invalide",
         });
