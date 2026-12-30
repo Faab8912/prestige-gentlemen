@@ -32,8 +32,8 @@ function RegisterPage() {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères");
+    if (formData.password.length < 8) {
+      setError("Le mot de passe doit contenir au moins 8 caractères");
       return;
     }
 
@@ -151,7 +151,7 @@ function RegisterPage() {
                         value={formData.password}
                         onChange={handleChange}
                         required
-                        placeholder="Min. 6 caractères"
+                        placeholder="Min. 8 caractères"
                         style={{ border: "2px solid #00497c" }}
                       />
                     </Form.Group>
