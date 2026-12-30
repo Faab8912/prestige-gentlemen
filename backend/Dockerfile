@@ -13,8 +13,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Installation reproductible : `npm ci` echoue si package-lock.json diverge
-# --only=production evite les devDependencies (nodemon, tests)
-RUN npm ci --only=production
+# --omit=dev evite les devDependencies (nodemon, jest)
+RUN npm ci --omit=dev
 
 # Copie du code source apres les dependances (change plus souvent, cache-friendly)
 COPY . .
