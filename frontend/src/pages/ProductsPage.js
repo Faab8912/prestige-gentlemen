@@ -19,60 +19,61 @@ function ProductsPage() {
   ];
 
   useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setLoading(true);
+        const params = selectedCategory ? { categoryId: selectedCategory } : {};
+
+        // Appels en parallèle : produits MySQL + stats avis MongoDB
+        // Le call des stats est tolérant aux erreurs (fallback à {} si la route échoue)
+        const [productsRes, statsRes] = await Promise.all([
+          productAPI.getAll(params),
+          reviewAPI.getStats().catch((err) => {
+            console.warn("Stats avis indisponibles:", err);
+            return { data: { stats: {} } };
+          }),
+        ]);
+
+        const stats = statsRes.data?.stats || {};
+
+        // Fusionner les stats dans chaque produit
+        const productsWithStats = productsRes.data.products.map((p) => ({
+          ...p,
+          reviewCount: stats[p.id]?.reviewCount || 0,
+          averageRating: stats[p.id]?.averageRating || 0,
+        }));
+
+        // Ordre personnalisé exact selon la maquette Figma (page Produits)
+        const customOrder = {
+          2: 1, // Costume Élégance Marine
+          5: 2, // Costume Élégance Blanc
+          1: 3, // Costume 3 pièces Élégance Noire
+          3: 4, // Costume 3 pièces Gris Anthracite
+          11: 5, // Costume Élégance Vert
+          6: 6, // Costume Élégance Bleu Foncé
+          4: 7, // Smoking Classique Noir
+          12: 8, // Costume Élégance Bleu Roi
+          7: 9, // Chemise Blanche Premium
+          10: 10, // Richelieu Cuir Noir
+          9: 11, // Nœud Papillon Noir Satin
+          8: 12, // Cravate Soie Bleue
+        };
+
+        const sortedProducts = productsWithStats.sort((a, b) => {
+          return (customOrder[a.id] || 999) - (customOrder[b.id] || 999);
+        });
+
+        setProducts(sortedProducts);
+        setLoading(false);
+      } catch (error) {
+        console.error("Erreur chargement produits:", error);
+        setLoading(false);
+      }
+    };
+
     loadProducts();
   }, [selectedCategory]);
 
-  const loadProducts = async () => {
-    try {
-      setLoading(true);
-      const params = selectedCategory ? { categoryId: selectedCategory } : {};
-
-      // Appels en parallèle : produits MySQL + stats avis MongoDB
-      // Le call des stats est tolérant aux erreurs (fallback à {} si la route échoue)
-      const [productsRes, statsRes] = await Promise.all([
-        productAPI.getAll(params),
-        reviewAPI.getStats().catch((err) => {
-          console.warn("Stats avis indisponibles:", err);
-          return { data: { stats: {} } };
-        }),
-      ]);
-
-      const stats = statsRes.data?.stats || {};
-
-      // Fusionner les stats dans chaque produit
-      const productsWithStats = productsRes.data.products.map((p) => ({
-        ...p,
-        reviewCount: stats[p.id]?.reviewCount || 0,
-        averageRating: stats[p.id]?.averageRating || 0,
-      }));
-
-      // Ordre personnalisé exact selon la maquette Figma (page Produits)
-      const customOrder = {
-        2: 1,   // Costume Élégance Marine
-        5: 2,   // Costume Élégance Blanc
-        1: 3,   // Costume 3 pièces Élégance Noire
-        3: 4,   // Costume 3 pièces Gris Anthracite
-        11: 5,  // Costume Élégance Vert
-        6: 6,   // Costume Élégance Bleu Foncé
-        4: 7,   // Smoking Classique Noir
-        12: 8,  // Costume Élégance Bleu Roi
-        7: 9,   // Chemise Blanche Premium
-        10: 10, // Richelieu Cuir Noir
-        9: 11,  // Nœud Papillon Noir Satin
-        8: 12,  // Cravate Soie Bleue
-      };
-
-      const sortedProducts = productsWithStats.sort((a, b) => {
-        return (customOrder[a.id] || 999) - (customOrder[b.id] || 999);
-      });
-
-      setProducts(sortedProducts);
-      setLoading(false);
-    } catch (error) {
-      console.error("Erreur chargement produits:", error);
-      setLoading(false);
-    }
-  };
   return (
     <Container className="my-5">
       <h1

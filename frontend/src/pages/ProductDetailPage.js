@@ -27,38 +27,37 @@ function ProductDetailPage() {
   const [addedToCart, setAddedToCart] = useState(false);
 
   useEffect(() => {
+    const loadProductDetails = async () => {
+      try {
+        const response = await productAPI.getById(id);
+        setProduct(response.data.product);
+
+        if (
+          response.data.product.variants &&
+          response.data.product.variants.length > 0
+        ) {
+          setSelectedVariant(response.data.product.variants[0]);
+        }
+
+        setLoading(false);
+      } catch (error) {
+        console.error("Erreur chargement produit:", error);
+        setError("Produit non trouvé");
+        setLoading(false);
+      }
+    };
+
+    const loadReviews = async () => {
+      try {
+        const response = await reviewAPI.getProductReviews(id);
+        setReviews(response.data.reviews);
+      } catch (error) {
+        console.error("Erreur chargement avis:", error);
+      }
+    };
     loadProductDetails();
     loadReviews();
   }, [id]);
-
-  const loadProductDetails = async () => {
-    try {
-      const response = await productAPI.getById(id);
-      setProduct(response.data.product);
-
-      if (
-        response.data.product.variants &&
-        response.data.product.variants.length > 0
-      ) {
-        setSelectedVariant(response.data.product.variants[0]);
-      }
-
-      setLoading(false);
-    } catch (error) {
-      console.error("Erreur chargement produit:", error);
-      setError("Produit non trouvé");
-      setLoading(false);
-    }
-  };
-
-  const loadReviews = async () => {
-    try {
-      const response = await reviewAPI.getProductReviews(id);
-      setReviews(response.data.reviews);
-    } catch (error) {
-      console.error("Erreur chargement avis:", error);
-    }
-  };
 
   const handleVariantChange = (variantId) => {
     const variant = product.variants.find((v) => v.id === parseInt(variantId));
