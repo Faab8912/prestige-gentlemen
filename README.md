@@ -32,6 +32,7 @@ Les documents d'examen sont dans le dossier [`livrables/`](livrables/) :
 - [API REST](#api-rest)
 - [Base de données](#base-de-donnees)
 - [Sécurité](#securite)
+- [Tests](#tests)
 - [Design](#design)
 - [Compétences DWWM](#competences-dwwm)
 - [Auteur](#auteur)
@@ -85,9 +86,10 @@ Le rôle `admin` est présent dans la base MySQL (colonne `role` de la table `us
 - Architecture MVC côté serveur
 - Gestion d'état globale côté React (Context API)
 - Routage côté client avec React Router
-- Requêtes HTTP asynchrones avec Axios + intercepteur d'injection du token
+- Requêtes HTTP asynchrones avec Axios : intercepteur de requête (injection du token) et intercepteur de réponse (déconnexion automatique sur 401)
 - Hachage des mots de passe avec bcrypt (salt rounds 10)
 - Base de données hybride (MySQL relationnel + MongoDB documents)
+- Tests unitaires Jest sur les fonctions utilitaires du back-end
 
 ---
 
@@ -119,6 +121,7 @@ Versions constatées dans `frontend/package.json`. Le versionnage sémantique (`
 | bcrypt         | Hachage des mots de passe                       |
 | cors           | Gestion des requêtes cross-origin               |
 | dotenv         | Chargement des variables d'environnement        |
+| jest (dev)     | Tests unitaires                                 |
 
 ### Outils de développement
 
@@ -127,6 +130,8 @@ Versions constatées dans `frontend/package.json`. Le versionnage sémantique (`
 - MySQL (phpMyAdmin ou DBeaver)
 - MongoDB Compass
 - Postman (tests d'API)
+- Jest (tests unitaires)
+- Docker Desktop / Docker Compose
 - Figma (maquettes UI)
 - npm
 
@@ -153,7 +158,7 @@ Architecture client-serveur avec API REST et séparation stricte des responsabil
 **Persistance**
 
 - MySQL 8 : données relationnelles (utilisateurs, catégories, produits, variantes, commandes, lignes de commande)
-- MongoDB : documents flexibles (avis clients, sessions panier, journaux)
+- MongoDB : documents flexibles (collection `reviews` pour les avis clients). Les schémas `CartSession` et `Log` sont préparés pour une évolution, mais ne sont pas utilisés en V1.
 
 ---
 
@@ -193,8 +198,9 @@ prestige-gentlemen/
 │   │   ├── index.js
 │   │   └── index.css
 │   │
-│   ├── package.json
-│   └── .env                               (non versionné)
+│   ├── Dockerfile                         Build multi-stage (node → nginx)
+│   ├── nginx.conf                         Configuration du serveur nginx
+│   └── package.json
 │
 ├── backend/                               SERVEUR EXPRESS
 │   ├── config/
@@ -229,9 +235,14 @@ prestige-gentlemen/
 │   │
 │   ├── scripts/                           Scripts de seed (avis MongoDB)
 │   ├── utils/
+│   │   ├── validators.js                  isValidEmail (utilisé à l'inscription)
+│   │   ├── passwordHasher.js              hashPassword (bcrypt, utilisé par UserModel)
+│   │   ├── orderCalculator.js             calculateOrderTotal (utilisé par OrderController)
+│   │   ├── *.test.js                      Tests unitaires Jest (3 fichiers)
 │   │   └── setFeaturedProduct.js          Utilitaire CLI (mise en avant)
 │   │
 │   ├── server.js                          Point d'entrée
+│   ├── Dockerfile                         Image Node non-root
 │   ├── package.json
 │   └── .env                               (non versionné)
 │
@@ -250,6 +261,9 @@ prestige-gentlemen/
 │       ├── maquettes/                     13 PNG (7 Desktop + 6 Mobile)
 │       └── prototype/                     Captures du prototype Figma
 │
+├── livrables/                             Dossier de projet + support de présentation
+├── docker-compose.yml                     Orchestration des 4 services
+├── .env.example                           Modèle des variables d'environnement
 ├── README.md
 └── .gitignore
 ```
@@ -450,11 +464,9 @@ JWT_SECRET=une_chaine_aleatoire_longue_et_secrete
 PORT=8000
 ```
 
-### Frontend — `frontend/.env`
+### Frontend
 
-```env
-REACT_APP_API_URL=http://localhost:8000/api
-```
+L'URL de l'API est définie dans `frontend/src/services/api.js` (`http://localhost:8000/api`). Aucun fichier `.env` n'est nécessaire côté front-end en développement.
 
 ---
 
@@ -586,6 +598,9 @@ Pour tester le parcours client, il est recommandé de créer un compte via le fo
 | POST    | `/api/orders`           | Oui (JWT) | Création d'une commande      |
 | GET     | `/api/orders/my-orders` | Oui (JWT) | Historique du client courant |
 | GET     | `/api/orders/:id`       | Oui (JWT) | Détail d'une commande        |
+| GET     | `/api/orders`           | Admin     | Liste de toutes les commandes |
+| GET     | `/api/orders/stats`     | Admin     | Statistiques des commandes   |
+| PUT     | `/api/orders/:id/status`| Admin     | Mise à jour du statut        |
 
 ### Avis clients (MongoDB)
 
@@ -595,6 +610,7 @@ Pour tester le parcours client, il est recommandé de créer un compte via le fo
 | GET     | `/api/reviews/product/:productId` | Non       | Liste les avis d'un produit      |
 | GET     | `/api/reviews/stats`              | Non       | Statistiques (moyennes, comptes) |
 | DELETE  | `/api/reviews/:id`                | Oui (JWT) | Suppression d'un avis            |
+| GET     | `/api/reviews`                    | Admin     | Liste de tous les avis           |
 
 ---
 
@@ -716,10 +732,10 @@ Index composé : `{ productId: 1, createdAt: -1 }` pour lister les avis d'un pro
 
 ### Mots de passe
 
-- Hachage bcrypt avec salt rounds 10 (`UserModel.create`)
+- Hachage bcrypt avec salt rounds 10 (fonction `hashPassword` de `utils/passwordHasher.js`, appelée par `UserModel.create`)
 - Comparaison en temps constant via `bcrypt.compare` (`UserModel.comparePassword`)
 - Aucun stockage en clair
-- Validation côté serveur : champs obligatoires + longueur minimale 8 caractères
+- Validation côté serveur : champs obligatoires, longueur minimale 8 caractères, format d'email (`isValidEmail`)
 
 ### Requêtes SQL
 
@@ -731,9 +747,25 @@ Index composé : `{ productId: 1, createdAt: -1 }` pour lister les avis d'un pro
 - Anti-énumération de comptes : même message d'erreur pour email inconnu et mot de passe incorrect
 - Codes HTTP sémantiques : 400 (validation), 401 (non authentifié), 403 (non autorisé), 409 (conflit), 500 (erreur serveur)
 - Variables sensibles dans `.env` (listé dans `.gitignore`)
-- CORS basique en développement ; à restreindre au domaine front-end en production
+- CORS ouvert en développement (`app.use(cors())`) ; à restreindre au domaine front-end en production
+- Intercepteur Axios : sur une réponse 401 (token expiré ou invalide), le token est supprimé et l'utilisateur est redirigé vers `/login`
 - Protection XSS naturelle par échappement JSX de React
 - Pas de CSRF possible sur l'API (token en header, pas en cookie)
+
+---
+
+## TESTS
+
+Tests unitaires Jest sur les fonctions utilitaires du back-end (validation d'email, hachage bcrypt, calcul du total de commande). Ces fonctions sont celles réellement utilisées par l'application.
+
+```bash
+cd backend
+npm test
+```
+
+Résultat attendu : 3 suites, 8 tests réussis.
+
+Les tests d'intégration des routes (Supertest) et les tests de composants React (React Testing Library) sont prévus en évolution.
 
 ---
 
