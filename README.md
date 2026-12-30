@@ -6,6 +6,16 @@ Projet réalisé dans le cadre de la formation **Titre Professionnel Développeu
 
 ---
 
+## LIVRABLES D'EXAMEN
+
+Les documents d'examen sont dans le dossier [`livrables/`](livrables/) :
+
+- [Dossier de projet (PDF)](livrables/Dossier_Projet_Prestige_Gentlemen_MANHO_Fabrice.pdf)
+- [Support de présentation (PDF)](livrables/Diaporama_Prestige_Gentlemen_MANHO_Fabrice.pdf)
+- [Support de présentation (PowerPoint)](livrables/Diaporama_Prestige_Gentlemen_MANHO_Fabrice.pptx)
+
+---
+
 ## TABLE DES MATIÈRES
 
 - [Description](#description)
